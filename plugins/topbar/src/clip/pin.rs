@@ -95,15 +95,6 @@ fn scaled(w: i32, h: i32, factor: f64) -> (i32, i32) {
     (px(w), px(h))
 }
 
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn zoom_preserves_aspect_and_thin_images() {
-        assert_eq!(super::scaled(640, 360, 0.2), (128, 72));
-        assert_eq!(super::scaled(3000, 1, 0.1), (300, 1));
-    }
-}
-
 unsafe fn zoom(h: HWND, code: usize) {
     let st = &mut *(GetWindowLongPtrW(h, GWLP_USERDATA) as *mut PinState);
     let mut r: RECT = zeroed();
@@ -344,5 +335,14 @@ unsafe extern "system" fn pin_proc(hw: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -
             0
         }
         _ => DefWindowProcW(hw, msg, wp, lp),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn zoom_preserves_aspect_and_thin_images() {
+        assert_eq!(super::scaled(640, 360, 0.2), (128, 72));
+        assert_eq!(super::scaled(3000, 1, 0.1), (300, 1));
     }
 }
