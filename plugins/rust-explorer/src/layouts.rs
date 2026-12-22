@@ -11,7 +11,7 @@ const UNDO: i32 = 91;
 const MAX: u64 = 8 * 1024 * 1024;
 type Points = HashMap<String, (i32, i32)>;
 
-fn bad() -> io::Error { io::Error::new(io::ErrorKind::InvalidData, t!("Неверное расположение значков", "Invalid icon layout", zh: "图标布局数据无效")) }
+fn bad() -> io::Error { io::Error::new(io::ErrorKind::InvalidData, t!("Неверное расположение значков", "Invalid icon layout", ja: "アイコンの配置データが無効です", pt: "Dados de disposição dos ícones inválidos", zh: "图标布局数据无效", cs: "Neplatná data rozložení ikon", es: "Datos de distribución de iconos no válidos", de: "Ungültige Daten für die Symbolanordnung", fr: "Données de disposition des icônes invalides", tr: "Simge düzeni verileri geçersiz", tw: "圖示配置資料無效", ko: "아이콘 배치 데이터가 잘못되었습니다")) }
 
 // Unlike the legacy reader, reject partial lines and ambiguous or stacked positions.
 fn validate(text: &str) -> io::Result<((i32, i32), Points)> {
