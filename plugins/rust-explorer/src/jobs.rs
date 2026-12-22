@@ -906,7 +906,7 @@ pub fn delete(h: isize, from: Vec<PathBuf>) -> bool {
 }
 
 fn recycle_title() -> String {
-    t!("Удаление в корзину", "Deleting to the Recycle Bin", ja: "ごみ箱へ削除中", pt: "Excluindo para a Lixeira", zh: "正在删除到回收站", es: "Eliminando a la Papelera de reciclaje", de: "In den Papierkorb löschen", fr: "Suppression vers la Corbeille", tr: "Geri Dönüşüm Kutusuna siliniyor", tw: "正在刪除至資源回收筒").to_string()
+    t!("Удаление в корзину", "Deleting to the Recycle Bin", ja: "ごみ箱へ削除中", pt: "Excluindo para a Lixeira", zh: "正在删除到回收站", cs: "Přesouvání do koše", es: "Eliminando a la Papelera de reciclaje", de: "In den Papierkorb löschen", fr: "Suppression vers la Corbeille", tr: "Geri Dönüşüm Kutusuna siliniyor", tw: "正在刪除至資源回收筒", ko: "휴지통으로 이동 중").to_string()
 }
 
 pub(super) struct Recycled {

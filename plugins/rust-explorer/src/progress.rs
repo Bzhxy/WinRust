@@ -308,7 +308,7 @@ unsafe fn paint(hw: HWND) {
     let status_top = bar_top + ui::sc(16);
     SelectObject(dc, f_body);
     let eta_lbl = if snap.panel.is_some() {
-        t!("Файл занят", "File in use", ja: "ファイルは使用中です", pt: "Arquivo em uso", zh: "文件正在使用", es: "Archivo en uso", de: "Datei wird verwendet", fr: "Fichier utilisé", tr: "Dosya kullanımda", tw: "檔案正在使用中", ko: "사용 중인 파일").to_owned()
+        t!("Файл занят", "File in use", ja: "ファイルは使用中です", pt: "Arquivo em uso", zh: "文件正在使用", cs: "Soubor se používá", es: "Archivo en uso", de: "Datei wird verwendet", fr: "Fichier utilisé", tr: "Dosya kullanımda", tw: "檔案正在使用中", ko: "사용 중인 파일").to_owned()
     } else if snap.done {
         String::new()
     } else if snap.paused {
