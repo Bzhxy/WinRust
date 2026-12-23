@@ -29,8 +29,8 @@ pub(in crate::clip) fn spawn_pinned_window(bmp: HBITMAP, x: i32, y: i32, w: i32,
             WS_POPUP | WS_THICKFRAME,
             x,
             y,
-            w + 4,
-            h + 4,
+            w,
+            h,
             null_mut(),
             null_mut(),
             hi,
@@ -42,7 +42,11 @@ pub(in crate::clip) fn spawn_pinned_window(bmp: HBITMAP, x: i32, y: i32, w: i32,
         }
         let st = Box::new(PinState { bmp: bmp_raw as HBITMAP, src_w: w.max(1), src_h: h.max(1), full: None });
         SetWindowLongPtrW(hw, GWLP_USERDATA, Box::into_raw(st) as isize);
-        SetWindowPos(hw, null_mut(), x, y, w + 4, h + 4, SWP_NOZORDER | SWP_FRAMECHANGED);
+        // Draw the resize outline outside the bitmap, including when DWM draws a frame.
+        use windows_sys::Win32::Graphics::Dwm::{DwmSetWindowAttribute, DWMWA_NCRENDERING_POLICY, DWMNCRP_DISABLED};
+        let disabled = DWMNCRP_DISABLED;
+        DwmSetWindowAttribute(hw, DWMWA_NCRENDERING_POLICY as _, (&disabled as *const i32).cast(), size_of::<i32>() as u32);
+        SetWindowPos(hw, null_mut(), x, y, w, h, SWP_NOZORDER | SWP_FRAMECHANGED);
         SetLayeredWindowAttributes(hw, 0, 255, LWA_ALPHA);
         WINDOWS.lock().unwrap().push(hw as usize);
         ShowWindow(hw, SW_SHOW);
@@ -56,10 +60,11 @@ pub(in crate::clip) fn spawn_pinned_window(bmp: HBITMAP, x: i32, y: i32, w: i32,
 }
 
 unsafe extern "system" fn pin_proc(hw: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
+    frame::event(hw, msg, wp);
     match msg {
         PASS => { passthrough(hw, wp != 0); 0 }
         SHOW => { ShowWindow(hw, if wp == 0 { SW_HIDE } else { SW_SHOWNOACTIVATE }); 0 }
-        WM_NCCALCSIZE if wp != 0 => 0,
+        WM_NCCALCSIZE => 0,
         WM_ERASEBKGND => 1,
         WM_NCHITTEST => {
             let mut wr: RECT = zeroed();
@@ -102,9 +107,6 @@ unsafe extern "system" fn pin_proc(hw: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -
             let dc = BeginPaint(hw, &mut ps);
             let mut rc: RECT = zeroed();
             GetClientRect(hw, &mut rc);
-            let br = CreateSolidBrush(pal().accent);
-            FillRect(dc, &rc, br);
-            DeleteObject(br);
             let ptr = GetWindowLongPtrW(hw, GWLP_USERDATA) as *const PinState;
             if !ptr.is_null() {
                 let st = &*ptr;
@@ -112,7 +114,7 @@ unsafe extern "system" fn pin_proc(hw: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -
                 let old = SelectObject(mem, st.bmp);
                 SetStretchBltMode(dc, HALFTONE);
                 SetBrushOrgEx(dc, 0, 0, null_mut());
-                StretchBlt(dc, 2, 2, (rc.right - 4).max(1), (rc.bottom - 4).max(1), mem, 0, 0, st.src_w, st.src_h, SRCCOPY);
+                StretchBlt(dc, 0, 0, rc.right, rc.bottom, mem, 0, 0, st.src_w, st.src_h, SRCCOPY);
                 SelectObject(mem, old);
                 DeleteDC(mem);
             }
