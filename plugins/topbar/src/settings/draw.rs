@@ -117,15 +117,24 @@ pub(super) unsafe fn paint(h: HWND) {
         text(dc, reset_label, RECT { left: reset_rc.left + sc(32), right: reset_rc.right - sc(12), ..reset_rc }, if armed { i18n::style::BAD } else { mix(p.dim, p.text, 0.4) }, DT_LEFT);
         hits.push((reset_rc, Hit::Reset));
     }
-    let rs = current_rows();
+    let rs = page();
     // a note wraps to the width of the content and its row grows to fit; every other row is ROW high
     SelectObject(dc, f_small);
-    let heights: Vec<i32> = rs.iter().map(|r| match r.kind {
-        Kind::Note => ROW.max(wrapped_h(dc, &r.label, crt - cl - sc(8)) + 20),
-        Kind::MenuList => menu_preview_h(),
-        _ => ROW,
-    }).collect();
-    let tops = row_tops(&heights);
+    let mut tops = TOPS.take();
+    let mut widths = MEASURED.take();
+    if tops.is_empty() {
+        let heights: Vec<_> = rs.iter().map(|r| match r.kind {
+            Kind::Note => ROW.max(wrapped_h(dc, &r.label, crt - cl - sc(8)) + 20),
+            Kind::MenuList => menu_preview_h(),
+            _ => ROW,
+        }).collect();
+        tops = row_tops(&heights);
+        widths = rs.iter().map(|r| match &r.kind {
+            Kind::Choice(opts, _) => (text_size(dc, f_body, &r.label).0,
+                opts.iter().map(|o| (text_size(dc, f_small, o).0 + sc(22)).max(sc(48))).collect()),
+            _ => (0, Vec::new()),
+        }).collect();
+    }
     let scroll = SCROLL.get().min(max_scroll(tops[rs.len()], (ch as f32 / SCALE.get()) as i32));
     SCROLL.set(scroll);
     let saved = SaveDC(dc);
@@ -175,6 +184,7 @@ pub(super) unsafe fn paint(h: HWND) {
         _ => None,
     });
     HITS.set(hits);
+    MEASURED.set(widths);
     TOPS.set(tops);
     if let Some(to) = seek {
         if SCROLL.replace(to) != to {
