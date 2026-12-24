@@ -3,7 +3,7 @@ use super::*;
 // Row construction may scan themes, read hotkeys and build every section for
 // search. Do that on a model change, never for a hover or animation frame.
 thread_local! {
-    static PAGE: RefCell<Rc<Vec<Row>>> = RefCell::default();
+    pub(super) static PAGE: RefCell<Rc<Vec<Row>>> = RefCell::default();
     pub(super) static MENU_ROWS: RefCell<Rc<Vec<crate::barmenu::Entry>>> = RefCell::default();
     pub(super) static MEASURED: RefCell<Vec<(i32, Vec<i32>)>> = const { RefCell::new(Vec::new()) };
 }

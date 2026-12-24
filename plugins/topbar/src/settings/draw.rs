@@ -154,7 +154,7 @@ pub(super) unsafe fn paint(h: HWND) {
         fill(dc, RECT { left: cl, top: y_of(s), right: crt, bottom: y_of(i) }, card, sc(16));
     }
     let row_fonts = draw_rows::RowFonts { body: f_body, small: f_small, head: f_head, glyph: f_glyph, menu: f_menu, gs: f_gs };
-    draw_rows::paint_rows(dc, &rs, &tops, scroll, cl, crt, ch, card, line, hover_c, hov, keys, &row_fonts, &mut hits);
+    draw_rows::paint_rows(dc, &rs, &tops, &widths, scroll, cl, crt, ch, card, line, hover_c, hov, keys, &row_fonts, &mut hits);
     RestoreDC(dc, saved);
     let top = sc(TOP - 8); // rows scrolled under the title take no clicks
     hits.retain(|(r, h)| matches!(h, Hit::Side(_) | Hit::Search | Hit::Reset) || r.bottom > top);

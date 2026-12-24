@@ -15,6 +15,7 @@ pub(super) unsafe fn paint_rows(
     dc: HDC,
     rs: &[Row],
     tops: &[i32],
+    widths: &[(i32, Vec<i32>)],
     scroll: i32,
     cl: i32,
     crt: i32,

@@ -213,7 +213,7 @@ unsafe extern "system" fn proc(h: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRE
             InvalidateRect(h, null(), 0);
         }
         WM_DESTROY => {
-            PAGE.take();
+            super::cache::PAGE.take();
             MENU_ROWS.take();
             clear_measurements();
             super::draw::CANVAS.take();
