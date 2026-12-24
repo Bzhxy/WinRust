@@ -16,6 +16,7 @@ mod draw;
 mod input;
 mod scroll;
 mod stitch;
+mod ink;
 mod paint_view;
 mod wnd;
 
@@ -95,9 +96,10 @@ pub(in crate::clip) struct St {
     pub(in crate::clip) sel: Option<Rect>,
     pub(in crate::clip) drag: Option<DragKind>,
     pub(in crate::clip) tool: Option<Tool>,
-    pub(in crate::clip) strokes: Vec<Stroke>,
-    undone: Vec<Stroke>,
-    pub(in crate::clip) active_stroke: Option<Stroke>,
+    ink: ink::Ink,
+    strokes: Vec<ink::Mark>,
+    undone: Vec<ink::Mark>,
+    active_stroke: Option<ink::Mark>,
     pub(in crate::clip) windows: Vec<Rect>,
     pub(in crate::clip) handles: Vec<isize>, // of `windows`, in the same order
     pub(in crate::clip) hover_win: Option<Rect>,
