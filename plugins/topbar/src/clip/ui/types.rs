@@ -11,6 +11,7 @@ pub(crate) enum Mode {
 pub(crate) enum Tool {
     Pen,
     Rect,
+    Ellipse,
     Arrow,
     Blur,
 }
@@ -127,6 +128,7 @@ impl Rect {
 pub(crate) enum Stroke {
     Pen(Vec<(i32, i32)>),
     Rect((i32, i32), (i32, i32)),
+    Ellipse((i32, i32), (i32, i32)),
     Arrow((i32, i32), (i32, i32)),
     Blur((i32, i32), (i32, i32)),
 }
@@ -136,6 +138,7 @@ impl Stroke {
         match tool {
             Tool::Pen => Self::Pen(vec![p]),
             Tool::Rect => Self::Rect(p, p),
+            Tool::Ellipse => Self::Ellipse(p, p),
             Tool::Arrow => Self::Arrow(p, p),
             Tool::Blur => Self::Blur(p, p),
         }
@@ -143,6 +146,7 @@ impl Stroke {
 
     pub(crate) fn extend(&mut self, p: (i32, i32)) {
         match self {
+            Self::Ellipse(_, b) => *b = p,
             Self::Pen(v) => v.push(p),
             Self::Rect(_, b) | Self::Arrow(_, b) | Self::Blur(_, b) => *b = p,
         }
