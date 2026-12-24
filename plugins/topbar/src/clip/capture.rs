@@ -155,6 +155,7 @@ pub(crate) unsafe fn run(video: bool) {
             TranslateMessage(&m);
             DispatchMessageW(&m);
         }
+        OVERLAY.store(0, Relaxed);
     }
     DeleteObject(f_ui);
     DeleteObject(f_ico);
