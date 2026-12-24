@@ -1,7 +1,7 @@
 //! One active hover across all bars and the overflow grid.
 use super::*;
 use super::order::post_icon_at;
-use super::proc::screen_bounds;
+use super::proc::{client_bounds, screen_bounds};
 #[cfg(test)]
 use super::order::packed_position;
 
